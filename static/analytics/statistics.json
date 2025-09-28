@@ -1,0 +1,25 @@
+{
+  "total_attacks": 864,
+  "unique_sources": 242,
+  "unique_destinations": 245,
+  "attack_types": 7,
+  "most_common_attack": "Benign",
+  "most_active_hour": 17,
+  "most_active_day": "Friday",
+  "severity_breakdown": {
+    "Low": 563,
+    "Medium": 126,
+    "High": 93,
+    "Critical": 82
+  },
+  "protocol_breakdown": {
+    "TCP": 301,
+    "UDP": 285,
+    "ICMP": 278
+  },
+  "avg_confidence": 0.8512476563070545,
+  "date_range": {
+    "start": "2025-09-19T16:50:56.895117",
+    "end": "2025-09-19T17:40:25.761967"
+  }
+}

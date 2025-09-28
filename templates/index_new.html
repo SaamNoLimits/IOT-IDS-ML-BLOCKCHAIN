@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberGuard IoT IDS - Security Operations Center</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <!-- Top Navigation -->
+    <div class="top-nav">
+        <div class="left">
+            <div class="status-dot"></div>
+            <span>Database Connected</span>
+            <span>|</span>
+            <span id="current-time"></span>
+        </div>
+        <div class="right">
+            <span><i class="fas fa-user"></i> Admin</span>
+            <span><i class="fas fa-cog"></i> Settings</span>
+            <span><i class="fas fa-sign-out-alt"></i> Logout</span>
+        </div>
+    </div>
+
+    <!-- Main Header -->
+    <div class="main-header">
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div>
+                <h1>CyberGuard</h1>
+                <span class="subtitle">IoT Analytics & Cybersecurity</span>
+            </div>
+        </div>
+        <div class="status-indicator">
+            <div class="status-dot"></div>
+            <span>System Online</span>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="nav-tabs">
+        <div class="nav-tab active" data-section="dashboard">
+            <i class="fas fa-tachometer-alt"></i>
+            Dashboard
+        </div>
+        <div class="nav-tab" data-section="monitoring">
+            <i class="fas fa-eye"></i>
+            Threat Monitoring
+        </div>
+        <div class="nav-tab" data-section="database">
+            <i class="fas fa-database"></i>
+            Database
+        </div>
+        <div class="nav-tab" data-section="analytics">
+            <i class="fas fa-chart-line"></i>
+            Analytics
+        </div>
+        <div class="nav-tab" data-section="reports">
+            <i class="fas fa-file-alt"></i>
+            Reports
+        </div>
+        <div class="nav-tab" data-section="rules">
+            <i class="fas fa-cogs"></i>
+            Rules
+        </div>
+        <div class="nav-tab" data-section="network">
+            <i class="fas fa-network-wired"></i>
+            Network Monitor
+        </div>
+        <div class="nav-tab" data-section="users">
+            <i class="fas fa-users"></i>
+            Users
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="content-section active">
+            <div class="stats-grid">
+                <div class="stat-card info">
+                    <div class="stat-header">
+                        <div class="stat-title">Total Packets</div>
+                        <div class="stat-icon">
+                            <i class="fas fa-network-wired"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value" id="total-packets">0</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>Real-time</span>
+                    </div>
+                </div>
+
+                <div class="stat-card warning">
+                    <div class="stat-header">
+                        <div class="stat-title">Attacks Detected</div>
+                        <div class="stat-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value" id="attacks-detected">0</div>
+                    <div class="stat-change negative">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>+12% from yesterday</span>
+                    </div>
+                </div>
+
+                <div class="stat-card success">
+                    <div class="stat-header">
+                        <div class="stat-title">Benign Traffic</div>
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value" id="benign-traffic">0</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-down"></i>
+                        <span>-5% from yesterday</span>
+                    </div>
+                </div>
+
+                <div class="stat-card info">
+                    <div class="stat-header">
+                        <div class="stat-title">Detection Rate</div>
+                        <div class="stat-icon">
+                            <i class="fas fa-percentage"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value" id="detection-rate">0%</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>+2.1% accuracy</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-grid">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <div class="chart-title">Attack Types Distribution</div>
+                        <div>
+                            <button class="btn btn-secondary" onclick="exportChart()">
+                                <i class="fas fa-download"></i>
+                                Export
+                            </button>
+                        </div>
+                    </div>
+                    <canvas id="attackChart" width="400" height="200"></canvas>
+                </div>
+
+                <div class="attack-feed">
+                    <div class="feed-header">
+                        <div class="chart-title">Live Attack Feed</div>
+                        <div>
+                            <button class="btn btn-secondary" onclick="clearFeed()">
+                                <i class="fas fa-trash"></i>
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+                    <div id="attack-feed"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Database Section -->
+        <div id="database" class="content-section">
+            <div class="database-controls">
+                <div class="control-card">
+                    <div class="control-title">Query Database</div>
+                    <div class="form-group">
+                        <label class="form-label">Start Date</label>
+                        <input type="date" class="form-input" id="start-date">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">End Date</label>
+                        <input type="date" class="form-input" id="end-date">
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn btn-primary" onclick="queryDatabase()">
+                            <i class="fas fa-search"></i>
+                            Query
+                        </button>
+                        <button class="btn btn-secondary" onclick="exportData()">
+                            <i class="fas fa-download"></i>
+                            Export CSV
+                        </button>
+                    </div>
+                </div>
+
+                <div class="control-card">
+                    <div class="control-title">Database Statistics</div>
+                    <div id="db-stats">
+                        <p>Loading statistics...</p>
+                    </div>
+                    <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+                        <button class="btn btn-secondary" onclick="refreshStats()">
+                            <i class="fas fa-refresh"></i>
+                            Refresh
+                        </button>
+                        <button class="btn btn-danger" onclick="clearOldRecords()">
+                            <i class="fas fa-trash"></i>
+                            Clear Old
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="query-results" style="display: none;">
+                <div class="control-card">
+                    <div class="control-title">Query Results</div>
+                    <div style="overflow-x: auto;">
+                        <table class="data-table" id="results-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Attack Type</th>
+                                    <th>Severity</th>
+                                    <th>Source IP</th>
+                                    <th>Destination IP</th>
+                                    <th>Protocol</th>
+                                    <th>Confidence</th>
+                                </tr>
+                            </thead>
+                            <tbody id="results-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rules Section -->
+        <div id="rules" class="content-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h2 style="font-size: 1.5rem; font-weight: 600; color: #1e293b;">Detection Rules</h2>
+                <button class="btn btn-primary" onclick="showCreateRuleForm()">
+                    <i class="fas fa-plus"></i>
+                    Create Rule
+                </button>
+            </div>
+
+            <div id="create-rule-form" class="control-card" style="display: none; margin-bottom: 2rem;">
+                <div class="control-title">Create New Rule</div>
+                <div class="form-group">
+                    <label class="form-label">Rule Name *</label>
+                    <input type="text" class="form-input" id="rule-name" placeholder="Enter rule name">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-input" rows="3" id="rule-description" placeholder="Describe what this rule detects"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Condition *</label>
+                    <input type="text" class="form-input" id="rule-condition" placeholder="e.g., packet_rate > 1000">
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Action</label>
+                        <select class="form-input" id="rule-action">
+                            <option value="alert">Alert</option>
+                            <option value="block">Block</option>
+                            <option value="log">Log Only</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Severity</label>
+                        <select class="form-input" id="rule-severity">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                            <option value="critical">Critical</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                    <button class="btn btn-primary" onclick="createRule()">
+                        <i class="fas fa-save"></i>
+                        Create Rule
+                    </button>
+                    <button class="btn btn-secondary" onclick="hideCreateRuleForm()">
+                        <i class="fas fa-times"></i>
+                        Cancel
+                    </button>
+                </div>
+            </div>
+
+            <div class="rules-grid" id="rules-container">
+                <!-- Rules will be populated here -->
+            </div>
+        </div>
+
+        <!-- Other Sections (Placeholder) -->
+        <div id="monitoring" class="content-section">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <div class="chart-title">Real-time Threat Monitoring</div>
+                </div>
+                <div style="padding: 2rem; text-align: center; color: #64748b;">
+                    <i class="fas fa-eye" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                    <h3>Threat Monitoring</h3>
+                    <p>Real-time monitoring dashboard coming soon...</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="analytics" class="content-section">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <div class="chart-title">Analytics Dashboard</div>
+                </div>
+                <div style="padding: 2rem; text-align: center; color: #64748b;">
+                    <i class="fas fa-chart-line" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                    <h3>Analytics</h3>
+                    <p>Advanced analytics and reporting features coming soon...</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="reports" class="content-section">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <div class="chart-title">Security Reports</div>
+                </div>
+                <div style="padding: 2rem; text-align: center; color: #64748b;">
+                    <i class="fas fa-file-alt" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                    <h3>Security Reports</h3>
+                    <p>Automated security reporting and compliance features coming soon...</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="network" class="content-section">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <div class="chart-title">Network Monitor</div>
+                </div>
+                <div style="padding: 2rem; text-align: center; color: #64748b;">
+                    <i class="fas fa-network-wired" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                    <h3>Network Monitor</h3>
+                    <p>Network topology and device monitoring features coming soon...</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="users" class="content-section">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <div class="chart-title">User Management</div>
+                </div>
+                <div style="padding: 2rem; text-align: center; color: #64748b;">
+                    <i class="fas fa-users" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                    <h3>User Management</h3>
+                    <p>User access control and permissions management coming soon...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberGuard IoT IDS - Security Operations Center</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.0.1/socket.io.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <!-- Top Navigation -->
+    <div class="top-nav">
+        <div class="left">
+            <div class="status-dot"></div>
+            <span>Database Connected</span>
+            <span>|</span>
+            <span id="current-time"></span>
+        </div>
+        <div class="right">
+            <span><i class="fas fa-user"></i> Admin</span>
+            <span><i class="fas fa-cog"></i> Settings</span>
+            <span><i class="fas fa-sign-out-alt"></i> Logout</span>
+        </div>
+    </div>
+
+    <!-- Main Header -->
+    <div class="main-header">
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div>
+                <h1>CyberGuard</h1>
+                <span class="subtitle">IoT Analytics & Cybersecurity</span>
+            </div>
+        </div>
+        <div class="status-indicator">
+            <div class="status-dot"></div>
+            <span>System Online</span>
+        </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="nav-tabs">
+        <div class="nav-tab active" data-section="dashboard">
+            <i class="fas fa-tachometer-alt"></i>
+            Dashboard
+        </div>
+        <div class="nav-tab" data-section="monitoring">
+            <i class="fas fa-eye"></i>
+            Threat Monitoring
+        </div>
+        <div class="nav-tab" data-section="database">
+            <i class="fas fa-database"></i>
+            Database
+        </div>
+        <div class="nav-tab" data-section="analytics">
+            <i class="fas fa-chart-line"></i>
+            Analytics
+        </div>
+        <div class="nav-tab" data-section="reports">
+            <i class="fas fa-file-alt"></i>
+            Reports
+        </div>
+        <div class="nav-tab" data-section="rules">
+            <i class="fas fa-cogs"></i>
+            Rules
+        </div>
+        <div class="nav-tab" data-section="network">
+            <i class="fas fa-network-wired"></i>
+            Network Monitor
+        </div>
+        <div class="nav-tab" data-section="users">
+            <i class="fas fa-users"></i>
+            Users
+        </div>
+        <div class="nav-tab" data-section="blockchain">
+            <i class="fas fa-link"></i>
+            Blockchain
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="content-section active">
+            <div class="stats-grid">
+                <div class="stat-card info">
+                    <div class="stat-header">
+                        <div class="stat-title">Total Packets</div>
+                        <div class="stat-icon">
+                            <i class="fas fa-network-wired"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value" id="total-packets">0</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>Real-time</span>
+                    </div>
+                </div>
+
+                <div class="stat-card warning">
+                    <div class="stat-header">
+                        <div class="stat-title">Attacks Detected</div>
+                        <div class="stat-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value" id="attacks-detected">0</div>
+                    <div class="stat-change negative">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>+12% from yesterday</span>
+                    </div>
+                </div>
+
+                <div class="stat-card success">
+                    <div class="stat-header">
+                        <div class="stat-title">Benign Traffic</div>
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value" id="benign-traffic">0</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-down"></i>
+                        <span>-5% from yesterday</span>
+                    </div>
+                </div>
+
+                <div class="stat-card info">
+                    <div class="stat-header">
+                        <div class="stat-title">Detection Rate</div>
+                        <div class="stat-icon">
+                            <i class="fas fa-percentage"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value" id="detection-rate">0%</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>+2.1% accuracy</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-grid">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <div class="chart-title">Attack Types Distribution</div>
+                        <div>
+                            <button class="btn btn-secondary" onclick="exportChart()">
+                                <i class="fas fa-download"></i>
+                                Export
+                            </button>
+                        </div>
+                    </div>
+                    <canvas id="attackChart" width="400" height="200"></canvas>
+                </div>
+
+                <div class="attack-feed">
+                    <div class="feed-header">
+                        <div class="chart-title">Live Attack Feed</div>
+                        <div>
+                            <button class="btn btn-secondary" onclick="clearFeed()">
+                                <i class="fas fa-trash"></i>
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+                    <div id="attack-feed"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Database Section -->
+        <div id="database" class="content-section">
+            <div class="database-controls">
+                <div class="control-card">
+                    <div class="control-title">Query Database</div>
+                    <div class="form-group">
+                        <label class="form-label">Start Date</label>
+                        <input type="date" class="form-input" id="start-date">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">End Date</label>
+                        <input type="date" class="form-input" id="end-date">
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <button class="btn btn-primary" onclick="queryDatabase()">
+                            <i class="fas fa-search"></i>
+                            Query
+                        </button>
+                        <button class="btn btn-secondary" onclick="loadRecentDatabaseEntries()">
+                            <i class="fas fa-list"></i>
+                            Load Recent
+                        </button>
+                        <button class="btn btn-secondary" onclick="viewAllDatabase()">
+                            <i class="fas fa-database"></i>
+                            View All
+                        </button>
+                        <button class="btn btn-secondary" onclick="exportData()">
+                            <i class="fas fa-download"></i>
+                            Export CSV
+                        </button>
+                    </div>
+                </div>
+
+                <div class="control-card">
+                    <div class="control-title">Database Statistics</div>
+                    <div id="db-stats">
+                        <p>Loading statistics...</p>
+                    </div>
+                    <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+                        <button class="btn btn-secondary" onclick="refreshStats()">
+                            <i class="fas fa-refresh"></i>
+                            Refresh
+                        </button>
+                        <button class="btn btn-danger" onclick="clearOldRecords()">
+                            <i class="fas fa-trash"></i>
+                            Clear Old
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="query-results" style="display: none;">
+                <div class="control-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                        <div class="control-title">Query Results</div>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <input type="text" class="form-input" id="table-search" placeholder="Search results..." style="width: 200px; margin: 0;">
+                            <button class="btn btn-secondary" onclick="clearTableFilter()">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table class="data-table" id="results-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Attack Type</th>
+                                    <th>Severity</th>
+                                    <th>Source IP</th>
+                                    <th>Destination IP</th>
+                                    <th>Protocol</th>
+                                    <th>Confidence</th>
+                                </tr>
+                            </thead>
+                            <tbody id="results-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rules Section -->
+        <div id="rules" class="content-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                <h2 style="font-size: 1.5rem; font-weight: 600; color: #1e293b;">Detection Rules</h2>
+                <button class="btn btn-primary" onclick="showCreateRuleForm()">
+                    <i class="fas fa-plus"></i>
+                    Create Rule
+                </button>
+            </div>
+
+            <div id="create-rule-form" class="control-card" style="display: none; margin-bottom: 2rem;">
+                <div class="control-title">Create New Rule</div>
+                <div class="form-group">
+                    <label class="form-label">Rule Name *</label>
+                    <input type="text" class="form-input" id="rule-name" placeholder="Enter rule name">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-input" rows="3" id="rule-description" placeholder="Describe what this rule detects"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Condition *</label>
+                    <input type="text" class="form-input" id="rule-condition" placeholder="e.g., packet_rate > 1000">
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Action</label>
+                        <select class="form-input" id="rule-action">
+                            <option value="alert">Alert</option>
+                            <option value="block">Block</option>
+                            <option value="log">Log Only</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Severity</label>
+                        <select class="form-input" id="rule-severity">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                            <option value="critical">Critical</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
+                    <button class="btn btn-primary" onclick="createRule()">
+                        <i class="fas fa-save"></i>
+                        Create Rule
+                    </button>
+                    <button class="btn btn-secondary" onclick="hideCreateRuleForm()">
+                        <i class="fas fa-times"></i>
+                        Cancel
+                    </button>
+                </div>
+            </div>
+
+            <div class="rules-grid" id="rules-container">
+                <!-- Rules will be populated here -->
+            </div>
+        </div>
+
+        <!-- Other Sections (Placeholder) -->
+        <div id="monitoring" class="content-section">
+            <!-- Monitoring Controls -->
+            <div class="database-controls">
+                <div class="control-card">
+                    <div class="control-title">Threat Monitoring Filters</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Filter by IP Address</label>
+                            <input type="text" class="form-input" id="ip-filter" placeholder="Enter IP address...">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Attack Type</label>
+                            <select class="form-input" id="attack-type-filter">
+                                <option value="">All Types</option>
+                                <option value="DDoS">DDoS</option>
+                                <option value="PortScan">Port Scan</option>
+                                <option value="Malware">Malware</option>
+                                <option value="BruteForce">Brute Force</option>
+                                <option value="Intrusion">Intrusion</option>
+                                <option value="BenignTraffic">Benign Traffic</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Protocol</label>
+                            <select class="form-input" id="protocol-filter">
+                                <option value="">All Protocols</option>
+                                <option value="TCP">TCP</option>
+                                <option value="UDP">UDP</option>
+                                <option value="ICMP">ICMP</option>
+                                <option value="HTTP">HTTP</option>
+                                <option value="HTTPS">HTTPS</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Severity</label>
+                            <select class="form-input" id="severity-filter">
+                                <option value="">All Severities</option>
+                                <option value="Critical">Critical</option>
+                                <option value="High">High</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Low">Low</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap;">
+                        <button class="btn btn-primary" onclick="applyMonitoringFilters()">
+                            <i class="fas fa-filter"></i>
+                            Apply Filters
+                        </button>
+                        <button class="btn btn-secondary" onclick="clearMonitoringFilters()">
+                            <i class="fas fa-times"></i>
+                            Clear Filters
+                        </button>
+                        <button class="btn btn-secondary" onclick="refreshMonitoring()">
+                            <i class="fas fa-refresh"></i>
+                            Refresh
+                        </button>
+                        <button class="btn btn-secondary" onclick="exportMonitoringData()">
+                            <i class="fas fa-download"></i>
+                            Export
+                        </button>
+                    </div>
+                </div>
+
+                <div class="control-card">
+                    <div class="control-title">Live Threat Statistics</div>
+                    <div id="monitoring-stats" class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="total-threats">0</div>
+                            <div class="stat-label">Total Threats</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="active-threats">0</div>
+                            <div class="stat-label">Active Threats</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="blocked-threats">0</div>
+                            <div class="stat-label">Blocked</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="threat-score">0</div>
+                            <div class="stat-label">Threat Score</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Threat Monitoring Table -->
+            <div class="control-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <div class="control-title">Real-time Threat Detection</div>
+                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        <span class="status-indicator" id="monitoring-status">
+                            <i class="fas fa-circle" style="color: #10b981;"></i>
+                            Live Monitoring
+                        </span>
+                        <input type="text" class="form-input" id="threat-search" placeholder="Search threats..." style="width: 200px; margin: 0;">
+                    </div>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="data-table" id="threats-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>ML Prediction</th>
+                                <th>Confidence</th>
+                                <th>Severity</th>
+                                <th>Source IP</th>
+                                <th>Dest IP</th>
+                                <th>Protocol</th>
+                                <th>Port</th>
+                                <th>Packet Size</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="threats-tbody">
+                            <tr>
+                                <td colspan="11" style="text-align: center; padding: 2rem; color: #64748b;">
+                                    <i class="fas fa-shield-alt" style="font-size: 2rem; margin-bottom: 0.5rem;"></i>
+                                    <br>Loading threat data...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div style="margin-top: 1rem; display: flex; justify-content: between; align-items: center;">
+                    <div id="threats-pagination" class="pagination-controls">
+                        <button class="btn btn-secondary" onclick="previousThreatsPage()" disabled>
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <span id="threats-page-info">Page 1 of 1</span>
+                        <button class="btn btn-secondary" onclick="nextThreatsPage()" disabled>
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    <div>
+                        <select class="form-input" id="threats-per-page" onchange="changeThreatsPerPage()" style="width: auto;">
+                            <option value="10">10 per page</option>
+                            <option value="25" selected>25 per page</option>
+                            <option value="50">50 per page</option>
+                            <option value="100">100 per page</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Threat Details Modal -->
+            <div id="threat-details-modal" class="modal" style="display: none;">
+                <div class="modal-content" style="max-width: 800px;">
+                    <div class="modal-header">
+                        <h3>Threat Details</h3>
+                        <button class="modal-close" onclick="closeThreatDetails()">&times;</button>
+                    </div>
+                    <div class="modal-body" id="threat-details-content">
+                        <!-- Threat details will be populated here -->
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-danger" onclick="blockThreat()">
+                            <i class="fas fa-ban"></i>
+                            Block IP
+                        </button>
+                        <button class="btn btn-warning" onclick="quarantineThreat()">
+                            <i class="fas fa-shield-alt"></i>
+                            Quarantine
+                        </button>
+                        <button class="btn btn-secondary" onclick="closeThreatDetails()">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="analytics" class="content-section">
+            <!-- Analytics Controls -->
+            <div class="database-controls">
+                <div class="control-card">
+                    <div class="control-title">Generate Analytics</div>
+                    <div class="form-group">
+                        <label class="form-label">Analysis Period (Days)</label>
+                        <select class="form-input" id="analytics-days">
+                            <option value="7">Last 7 days</option>
+                            <option value="30" selected>Last 30 days</option>
+                            <option value="90">Last 90 days</option>
+                            <option value="365">Last year</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <button class="btn btn-primary" onclick="generateAnalytics()">
+                            <i class="fas fa-chart-line"></i>
+                            Generate Report
+                        </button>
+                        <button class="btn btn-secondary" onclick="refreshAnalytics()">
+                            <i class="fas fa-refresh"></i>
+                            Refresh
+                        </button>
+                        <button class="btn btn-secondary" onclick="downloadAnalytics()">
+                            <i class="fas fa-download"></i>
+                            Download
+                        </button>
+                    </div>
+                </div>
+
+                <div class="control-card">
+                    <div class="control-title">Analytics Summary</div>
+                    <div id="analytics-stats">
+                        <p>Click "Generate Report" to create analytics...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Charts Grid -->
+            <div id="analytics-charts" class="analytics-grid" style="display: none;">
+                <div class="control-card">
+                    <div class="control-title">Attack Trends Analysis</div>
+                    <div class="chart-image-container">
+                        <img id="trends-chart" src="" alt="Attack Trends" style="width: 100%; height: auto; border-radius: 8px;">
+                    </div>
+                </div>
+
+                <div class="control-card">
+                    <div class="control-title">Attack Types & Severity Analysis</div>
+                    <div class="chart-image-container">
+                        <img id="types-chart" src="" alt="Attack Types Analysis" style="width: 100%; height: auto; border-radius: 8px;">
+                    </div>
+                </div>
+
+                <div class="control-card">
+                    <div class="control-title">Network Analysis</div>
+                    <div class="chart-image-container">
+                        <img id="network-chart" src="" alt="Network Analysis" style="width: 100%; height: auto; border-radius: 8px;">
+                    </div>
+                </div>
+
+                <div class="control-card">
+                    <div class="control-title">Advanced Analytics & ML Insights</div>
+                    <div class="chart-image-container">
+                        <img id="advanced-chart" src="" alt="Advanced Analytics" style="width: 100%; height: auto; border-radius: 8px;">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading Indicator -->
+            <div id="analytics-loading" style="display: none; text-align: center; padding: 3rem;">
+                <i class="fas fa-spinner fa-spin" style="font-size: 3rem; color: #3b82f6; margin-bottom: 1rem;"></i>
+                <h3>Generating Analytics Report...</h3>
+                <p>This may take a few moments. Please wait.</p>
+            </div>
+        </div>
+
+        <div id="reports" class="content-section">
+            <!-- Report Generation Controls -->
+            <div class="database-controls">
+                <div class="control-card">
+                    <div class="control-title">Generate PDF Report</div>
+                    <div class="form-group">
+                        <label class="form-label">Report Period</label>
+                        <select class="form-input" id="report-days">
+                            <option value="7">Last 7 days</option>
+                            <option value="30" selected>Last 30 days</option>
+                            <option value="90">Last 90 days</option>
+                            <option value="365">Last year</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Report Type</label>
+                        <select class="form-input" id="report-type">
+                            <option value="security" selected>Security Analysis</option>
+                            <option value="compliance">Compliance Report</option>
+                            <option value="executive">Executive Summary</option>
+                            <option value="technical">Technical Details</option>
+                        </select>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <button class="btn btn-primary" onclick="generatePDFReport()">
+                            <i class="fas fa-file-pdf"></i>
+                            Generate PDF
+                        </button>
+                        <button class="btn btn-secondary" onclick="refreshReportsList()">
+                            <i class="fas fa-refresh"></i>
+                            Refresh List
+                        </button>
+                    </div>
+                </div>
+
+                <div class="control-card">
+                    <div class="control-title">Report Status</div>
+                    <div id="report-status">
+                        <p>Ready to generate security reports...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Available Reports List -->
+            <div class="control-card">
+                <div class="control-title">Available Reports</div>
+                <div id="reports-list">
+                    <p>Loading available reports...</p>
+                </div>
+            </div>
+
+            <!-- Report Generation Loading -->
+            <div id="report-loading" style="display: none; text-align: center; padding: 3rem;">
+                <i class="fas fa-spinner fa-spin" style="font-size: 3rem; color: #3b82f6; margin-bottom: 1rem;"></i>
+                <h3>Generating PDF Report...</h3>
+                <p>This may take a few moments. Please wait.</p>
+                <div style="margin-top: 1rem;">
+                    <div style="background: #e2e8f0; height: 4px; border-radius: 2px; overflow: hidden;">
+                        <div id="report-progress" style="background: #3b82f6; height: 100%; width: 0%; transition: width 0.3s ease;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="network" class="content-section">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <div class="chart-title">Network Monitor</div>
+                </div>
+                <div style="padding: 2rem; text-align: center; color: #64748b;">
+                    <i class="fas fa-network-wired" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                    <h3>Network Monitor</h3>
+                    <p>Network topology and device monitoring features coming soon...</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="users" class="content-section">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <div class="chart-title">User Management</div>
+                </div>
+                <div style="padding: 2rem; text-align: center; color: #64748b;">
+                    <i class="fas fa-users" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                    <h3>User Management</h3>
+                    <p>User access control and permissions management coming soon...</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="blockchain" class="content-section">
+            <!-- Blockchain Stats Grid -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                <div class="stat-card">
+                    <div class="stat-value" id="blockchain-total-blocks">0</div>
+                    <div class="stat-label">Total Blocks</div>
+                    <i class="fas fa-cube stat-icon"></i>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="blockchain-verified-blocks">0</div>
+                    <div class="stat-label">Verified Blocks</div>
+                    <i class="fas fa-check-circle stat-icon"></i>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="blockchain-transactions">0</div>
+                    <div class="stat-label">Transactions</div>
+                    <i class="fas fa-exchange-alt stat-icon"></i>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="blockchain-hash-rate">0 H/s</div>
+                    <div class="stat-label">Hash Rate</div>
+                    <i class="fas fa-microchip stat-icon"></i>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="blockchain-block-time">0s</div>
+                    <div class="stat-label">Avg Block Time</div>
+                    <i class="fas fa-clock stat-icon"></i>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="blockchain-difficulty">1</div>
+                    <div class="stat-label">Difficulty</div>
+                    <i class="fas fa-cog stat-icon"></i>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="blockchain-integrity">100%</div>
+                    <div class="stat-label">Chain Integrity</div>
+                    <i class="fas fa-shield-alt stat-icon"></i>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="blockchain-pending">0</div>
+                    <div class="stat-label">Pending</div>
+                    <i class="fas fa-hourglass-half stat-icon"></i>
+                </div>
+            </div>
+
+            <!-- Blockchain Visualization -->
+            <div class="chart-container">
+                <div class="chart-header">
+                    <div class="chart-title">
+                        <i class="fas fa-link"></i>
+                        Security Event Blockchain
+                    </div>
+                    <div>
+                        <button class="btn btn-primary" onclick="refreshBlockchain()">
+                            <i class="fas fa-sync"></i>
+                            Refresh Chain
+                        </button>
+                    </div>
+                </div>
+
+                <div style="padding: 1.5rem;">
+                    <!-- Loading indicator -->
+                    <div id="blockchain-loading" style="display: none; text-align: center; padding: 3rem;">
+                        <i class="fas fa-spinner fa-spin" style="font-size: 3rem; color: #3b82f6; margin-bottom: 1rem;"></i>
+                        <h3>Loading Blockchain...</h3>
+                        <p>Fetching security event blocks...</p>
+                    </div>
+
+                    <!-- Blockchain blocks container -->
+                    <div id="blockchain-blocks" style="display: flex; flex-direction: column; gap: 1rem; max-height: 600px; overflow-y: auto;">
+                        <!-- Blocks will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Block Details Modal -->
+            <div id="block-modal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.5); z-index: 1000; justify-content: center; align-items: center;">
+                <div style="background-color: white; border-radius: 8px; padding: 2rem; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <h3 id="modal-title" style="margin: 0; color: #1e293b;">Block Details</h3>
+                        <button onclick="closeBlockModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #64748b;">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div id="modal-content">
+                        <!-- Block details will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
