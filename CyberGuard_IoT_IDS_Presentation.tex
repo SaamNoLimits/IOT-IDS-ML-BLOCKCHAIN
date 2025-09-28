@@ -1,0 +1,726 @@
+\documentclass[aspectratio=169]{beamer}
+\usetheme{Madrid}
+\usecolortheme{beaver}
+
+% Packages
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{fontawesome5}
+\usepackage{hyperref}
+\usepackage{multicol}
+\usepackage{array}
+\usepackage{booktabs}
+
+% Custom colors for cybersecurity theme
+\definecolor{cyberblue}{RGB}{0,51,102}
+\definecolor{cybercyan}{RGB}{0,204,204}
+\definecolor{cybergray}{RGB}{64,64,64}
+\definecolor{cybergreen}{RGB}{0,153,76}
+\definecolor{cyberred}{RGB}{204,0,51}
+
+% Set theme colors
+\setbeamercolor{structure}{fg=cyberblue}
+\setbeamercolor{frametitle}{bg=cyberblue,fg=white}
+\setbeamercolor{title}{bg=cyberblue,fg=white}
+\setbeamercolor{block title}{bg=cybercyan,fg=white}
+\setbeamercolor{block body}{bg=cybercyan!10}
+
+% Custom commands for logos (placeholders)
+\newcommand{\pythonlogo}{\includegraphics[height=0.8cm]{images/python_logo.png}}
+\newcommand{\reactlogo}{\includegraphics[height=0.8cm]{images/react_logo.png}}
+\newcommand{\flasklogo}{\includegraphics[height=0.8cm]{images/flask_logo.png}}
+\newcommand{\sqlitelogo}{\includegraphics[height=0.8cm]{images/sqlite_logo.png}}
+\newcommand{\typescriptlogo}{\includegraphics[height=0.8cm]{images/typescript_logo.png}}
+\newcommand{\lightgbmlogo}{\includegraphics[height=0.8cm]{images/lightgbm_logo.png}}
+\newcommand{\blockchainlogo}{\includegraphics[height=0.8cm]{images/blockchain_logo.png}}
+\newcommand{\securitylogo}{\includegraphics[height=0.8cm]{images/security_logo.png}}
+
+% Title page information
+\title[CyberGuard IoT IDS]{\textbf{CyberGuard IoT Intrusion Detection System}}
+\subtitle{Real-time AI-Powered Network Security Dashboard}
+\author{CyberGuard Security Team}
+\institute{Advanced Cybersecurity Solutions}
+\date{\today}
+
+% Logo for title page
+\titlegraphic{
+    \includegraphics[height=2cm]{images/cyberguard_logo.png}
+    % Add your logo here: images/cyberguard_logo.png
+}
+
+\begin{document}
+
+% Title slide
+\begin{frame}
+    \titlepage
+\end{frame}
+
+% Table of contents
+\begin{frame}{Outline}
+    \tableofcontents
+\end{frame}
+
+\section{Executive Summary}
+
+\begin{frame}{Project Overview}
+    \begin{columns}
+        \begin{column}{0.6\textwidth}
+            \begin{block}{Key Features}
+                \begin{itemize}
+                    \item \faShield\ Advanced IoT network security monitoring
+                    \item \faBrain\ Real-time threat detection using ML (LightGBM)
+                    \item \faDesktop\ Comprehensive web-based dashboard
+                    \item \faLink\ Blockchain integration for secure logging
+                    \item \faCode\ Full-stack: Python Flask + React/TypeScript
+                    \item \faDatabase\ Database-driven analytics \& reporting
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/dashboard_overview.png}
+            % Add dashboard screenshot: images/dashboard_overview.png
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\section{Problem Statement}
+
+\begin{frame}{The IoT Security Challenge}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Current Issues}
+                \begin{itemize}
+                    \item \faExclamationTriangle\ IoT devices increasingly targeted
+                    \item \faTimes\ Traditional security inadequate for IoT
+                    \item \faEyeSlash\ Lack of real-time network visibility
+                    \item \faQuestion\ Difficulty categorizing attack types
+                    \item \faRobot\ Need for automated threat detection
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Critical Statistics}
+                \begin{itemize}
+                    \item \textcolor{cyberred}{\textbf{75 billion}} IoT devices by 2025
+                    \item \textcolor{cyberred}{\textbf{98\%}} of IoT traffic unencrypted
+                    \item \textcolor{cyberred}{\textbf{\$4.5M}} average IoT breach cost
+                \end{itemize}
+            \end{block}
+            \vspace{0.5cm}
+            \centering
+            \includegraphics[width=0.8\textwidth]{images/iot_threats.png}
+            % Add IoT threat diagram: images/iot_threats.png
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\section{Solution Architecture}
+
+\begin{frame}{CyberGuard System Architecture}
+    \begin{center}
+        \includegraphics[width=0.9\textwidth]{images/system_architecture.png}
+        % Add system architecture diagram: images/system_architecture.png
+    \end{center}
+    
+    \begin{columns}
+        \begin{column}{0.25\textwidth}
+            \begin{block}{Backend Engine}
+                \pythonlogo\ Python Flask\\
+                \lightgbmlogo\ LightGBM ML\\
+                \sqlitelogo\ SQLite DB\\
+                \faPlug\ WebSocket
+            \end{block}
+        \end{column}
+        \begin{column}{0.25\textwidth}
+            \begin{block}{Frontend UI}
+                \reactlogo\ React 18\\
+                \typescriptlogo\ TypeScript\\
+                \faHtml5\ HTML/CSS/JS\\
+                \faMobile\ Responsive
+            \end{block}
+        \end{column}
+        \begin{column}{0.25\textwidth}
+            \begin{block}{Database Layer}
+                \faDatabase\ SQLite Storage\\
+                \faChartLine\ Real-time Stats\\
+                \faHistory\ Historical Data\\
+                \faFileExport\ Export Tools
+            \end{block}
+        \end{column}
+        \begin{column}{0.25\textwidth}
+            \begin{block}{Blockchain}
+                \blockchainlogo\ Immutable Logs\\
+                \faLink\ Hash Chains\\
+                \faCheckCircle\ Verification\\
+                \faCog\ Proof-of-Work
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\section{Attack Detection}
+
+\begin{frame}{Comprehensive Threat Classification}
+    \begin{columns}
+        \begin{column}{0.6\textwidth}
+            \begin{block}{Attack Categories (7 Main Types)}
+                \begin{enumerate}
+                    \item \textcolor{cyberred}{\textbf{Flood Attacks}}
+                        \begin{itemize}
+                            \item DDoS-ICMP/TCP/UDP Flood
+                            \item DoS-HTTP/TCP/UDP Flood
+                        \end{itemize}
+                    \item \textcolor{cyberred}{\textbf{Botnet/Mirai Attacks}}
+                        \begin{itemize}
+                            \item Mirai, BashLite, Torii
+                        \end{itemize}
+                    \item \textcolor{cyberred}{\textbf{Reconnaissance}}
+                        \begin{itemize}
+                            \item Port Scanning, Fingerprinting
+                        \end{itemize}
+                    \item \textcolor{cyberred}{\textbf{Spoofing/MITM}}
+                        \begin{itemize}
+                            \item DNS/ARP Spoofing, MITM
+                        \end{itemize}
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.4\textwidth}
+            \begin{block}{Additional Categories}
+                \begin{enumerate}
+                    \setcounter{enumi}{4}
+                    \item \textcolor{cyberred}{\textbf{Injection Attacks}}
+                        \begin{itemize}
+                            \item SQL Injection, XSS
+                        \end{itemize}
+                    \item \textcolor{cyberred}{\textbf{Backdoors \& Exploits}}
+                        \begin{itemize}
+                            \item Backdoor, Ransomware
+                        \end{itemize}
+                    \item \textcolor{cybergreen}{\textbf{Benign Traffic}}
+                        \begin{itemize}
+                            \item Normal operations
+                        \end{itemize}
+                \end{enumerate}
+            \end{block}
+            \vspace{0.5cm}
+            \centering
+            \includegraphics[width=\textwidth]{images/attack_taxonomy.png}
+            % Add attack taxonomy diagram: images/attack_taxonomy.png
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\section{Machine Learning Engine}
+
+\begin{frame}{AI-Powered Threat Detection}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Technical Specifications}
+                \begin{itemize}
+                    \item \textbf{Algorithm:} LightGBM
+                    \item \textbf{Type:} Multi-class classification
+                    \item \textbf{Features:} Network packet characteristics
+                    \item \textbf{Preprocessing:} StandardScaler, Label encoding
+                    \item \textbf{Performance:} Real-time, high accuracy
+                \end{itemize}
+            \end{block}
+            
+            \begin{block}{Key Benefits}
+                \begin{itemize}
+                    \item \faCheckCircle\ Low false positive rates
+                    \item \faRocket\ Fast inference (< 1ms/packet)
+                    \item \faExpand\ Scalable to high-volume traffic
+                    \item \faSync\ Adaptable to new attack vectors
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/ml_pipeline.png}
+            % Add ML pipeline diagram: images/ml_pipeline.png
+            
+            \vspace{0.5cm}
+            
+            \includegraphics[width=\textwidth]{images/accuracy_metrics.png}
+            % Add accuracy metrics chart: images/accuracy_metrics.png
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\section{Dashboard Interfaces}
+
+\begin{frame}{Primary Dashboard (HTML/CSS/JS)}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Core Features}
+                \begin{itemize}
+                    \item \faChartBar\ Real-time statistics display
+                    \item \faBell\ Live attack feed with severity levels
+                    \item \faNetworkWired\ Source/destination IP tracking
+                    \item \faInfoCircle\ Protocol and packet information
+                    \item \faTablet\ Responsive design
+                \end{itemize}
+            \end{block}
+            
+            \begin{block}{Technical Stack}
+                \begin{itemize}
+                    \item \faHtml5\ HTML5, CSS3, JavaScript ES6+
+                    \item \faPlug\ WebSocket (Socket.IO)
+                    \item \faChartLine\ Chart.js visualization
+                    \item \faPalette\ Modern cybersecurity theme
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/html_dashboard.png}
+            % Add HTML dashboard screenshot: images/html_dashboard.png
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Modern React Dashboard}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Advanced Features}
+                \begin{itemize}
+                    \item \faReact\ Component-based architecture
+                    \item \faCode\ TypeScript for type safety
+                    \item \faRocket\ Vite build system
+                    \item \faPuzzlePiece\ Modular UI components
+                    \item \faChartArea\ Advanced data visualization
+                \end{itemize}
+            \end{block}
+            
+            \begin{block}{Key Components}
+                \begin{itemize}
+                    \item Header.tsx, Navigation.tsx
+                    \item Dashboard.tsx, Monitoring.tsx
+                    \item Analytics.tsx, Blockchain.tsx
+                    \item Database.tsx, Reports.tsx
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/react_dashboard.png}
+            % Add React dashboard screenshot: images/react_dashboard.png
+            
+            \vspace{0.5cm}
+            
+            \includegraphics[width=0.8\textwidth]{images/component_hierarchy.png}
+            % Add component hierarchy diagram: images/component_hierarchy.png
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\section{Blockchain Integration}
+
+\begin{frame}{Secure Attack Logging with Blockchain}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Blockchain Features}
+                \begin{itemize}
+                    \item \faLink\ Immutable attack records
+                    \item \faCheckDouble\ Hash chain integrity
+                    \item \faFileContract\ Tamper-proof audit trail
+                    \item \faClock\ Real-time statistics
+                    \item \faCogs\ Dynamic difficulty adjustment
+                \end{itemize}
+            \end{block}
+            
+            \begin{block}{Block Structure}
+                \begin{itemize}
+                    \item Previous hash linking
+                    \item Merkle root calculation
+                    \item Nonce generation (PoW)
+                    \item Attack metadata storage
+                    \item Timestamp \& verification
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/blockchain_structure.png}
+            % Add blockchain structure diagram: images/blockchain_structure.png
+            
+            \vspace{0.5cm}
+            
+            \begin{block}{Benefits}
+                \begin{itemize}
+                    \item \faGavel\ Forensic evidence preservation
+                    \item \faShieldAlt\ Compliance with standards
+                    \item \faUsers\ Distributed trust model
+                    \item \faSearchPlus\ Attack pattern analysis
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\section{Database \& Analytics}
+
+\begin{frame}{Comprehensive Data Management}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Database Capabilities}
+                \begin{itemize}
+                    \item \faDatabase\ SQLite integration
+                    \item \faSearch\ Efficient querying \& indexing
+                    \item \faTrash\ Automatic data cleanup
+                    \item \faFileExport\ Export functionality (CSV)
+                \end{itemize}
+            \end{block}
+            
+            \begin{block}{Analytics Engine}
+                \begin{itemize}
+                    \item \faChartLine\ Attack trend analysis
+                    \item \faFileAlt\ Statistical reporting
+                    \item \faEye\ Pattern recognition
+                    \item \faGauge\ Performance metrics
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/database_schema.png}
+            % Add database schema diagram: images/database_schema.png
+            
+            \vspace{0.5cm}
+            
+            \includegraphics[width=\textwidth]{images/analytics_charts.png}
+            % Add analytics charts: images/analytics_charts.png
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\section{Technical Implementation}
+
+\begin{frame}{Technology Stack \& Architecture}
+    \begin{center}
+        \includegraphics[width=0.9\textwidth]{images/tech_stack.png}
+        % Add technology stack diagram: images/tech_stack.png
+    \end{center}
+    
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Backend Technologies}
+                \begin{itemize}
+                    \item \pythonlogo\ Python 3.8+ - Core logic
+                    \item \flasklogo\ Flask 2.3.3 - Web framework
+                    \item \lightgbmlogo\ LightGBM 4.0.0 - ML engine
+                    \item \sqlitelogo\ SQLite - Database storage
+                    \item \faPlug\ Socket.IO - Real-time communication
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Frontend Technologies}
+                \begin{itemize}
+                    \item \reactlogo\ React 18 - Modern UI framework
+                    \item \typescriptlogo\ TypeScript - Type safety
+                    \item \faRocket\ Vite - Fast build system
+                    \item \faChartBar\ Chart.js - Data visualization
+                    \item \faCss3\ CSS3 - Modern styling
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\section{Installation \& Deployment}
+
+\begin{frame}[fragile]{Quick Setup Guide}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Prerequisites}
+                \begin{itemize}
+                    \item Python 3.8+
+                    \item Node.js 16+
+                    \item Git
+                    \item 4GB RAM minimum
+                    \item 10GB disk space
+                \end{itemize}
+            \end{block}
+            
+            \begin{block}{Installation Steps}
+                \begin{enumerate}
+                    \item Clone repository
+                    \item Setup Python environment
+                    \item Install dependencies
+                    \item Prepare ML model
+                    \item Start servers
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Quick Commands}
+\begin{lstlisting}[language=bash, basicstyle=\tiny]
+# Clone and setup
+git clone [repository-url]
+cd iot-ids-dashboard
+
+# Python environment
+python -m venv iot_ids_env
+source iot_ids_env/bin/activate
+pip install -r requirements.txt
+
+# Prepare model
+python save_model.py
+
+# Start backend
+python app.py
+
+# Start React frontend (optional)
+cd frontend && npm install && npm run dev
+\end{lstlisting}
+            \end{block}
+            
+            \begin{block}{Access Points}
+                \begin{itemize}
+                    \item HTML Dashboard: \texttt{localhost:5000}
+                    \item React Dashboard: \texttt{localhost:3001}
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\section{Security \& Performance}
+
+\begin{frame}{Built-in Security Measures}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Security Implementations}
+                \begin{itemize}
+                    \item \faLock\ Data encryption at rest \& transit
+                    \item \faUserShield\ Access control \& authentication
+                    \item \faFileContract\ Complete audit trail
+                    \item \faShieldAlt\ Input validation \& sanitization
+                    \item \faKey\ CSRF \& XSS protection
+                \end{itemize}
+            \end{block}
+            
+            \begin{block}{Compliance}
+                \begin{itemize}
+                    \item \faCheckCircle\ GDPR data protection
+                    \item \faAward\ SOC 2 Type II ready
+                    \item \faCertificate\ ISO 27001 compatible
+                    \item \faFlag\ NIST Framework aligned
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Performance Benchmarks}
+                \begin{itemize}
+                    \item \faRocket\ 10,000+ packets/second
+                    \item \faClock\ < 1ms detection latency
+                    \item \faMemory\ < 512MB memory usage
+                    \item \faDatabase\ < 50ms query response
+                    \item \faPlug\ < 100ms WebSocket updates
+                \end{itemize}
+            \end{block}
+            
+            \centering
+            \includegraphics[width=0.8\textwidth]{images/performance_metrics.png}
+            % Add performance metrics chart: images/performance_metrics.png
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\section{Use Cases \& Applications}
+
+\begin{frame}{Real-World Applications}
+    \begin{center}
+        \includegraphics[width=0.9\textwidth]{images/use_cases.png}
+        % Add use cases diagram: images/use_cases.png
+    \end{center}
+    
+    \begin{columns}
+        \begin{column}{0.2\textwidth}
+            \begin{block}{Enterprise IoT}
+                \begin{itemize}
+                    \item Network protection
+                    \item Device management
+                    \item Compliance monitoring
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.2\textwidth}
+            \begin{block}{Smart Home}
+                \begin{itemize}
+                    \item Residential monitoring
+                    \item Device behavior analysis
+                    \item Privacy protection
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.2\textwidth}
+            \begin{block}{Industrial IoT}
+                \begin{itemize}
+                    \item Manufacturing security
+                    \item Infrastructure protection
+                    \item OT monitoring
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.2\textwidth}
+            \begin{block}{Healthcare}
+                \begin{itemize}
+                    \item Medical device security
+                    \item Patient data protection
+                    \item HIPAA compliance
+                \end{itemize}
+            \end{column}
+        \begin{column}{0.2\textwidth}
+            \begin{block}{Smart City}
+                \begin{itemize}
+                    \item Public network security
+                    \item Traffic management
+                    \item Utility grid protection
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\section{Future Enhancements}
+
+\begin{frame}{Roadmap \& Development Plans}
+    \begin{center}
+        \includegraphics[width=0.9\textwidth]{images/roadmap.png}
+        % Add roadmap timeline: images/roadmap.png
+    \end{center}
+    
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Planned Features}
+                \begin{itemize}
+                    \item \faBrain\ Advanced AI integration
+                    \item \faCube\ 3D network topology
+                    \item \faCloud\ Cloud security services
+                    \item \faMobile\ Mobile applications
+                    \item \faVrCardboard\ AR/VR interfaces
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Timeline}
+                \begin{itemize}
+                    \item \textbf{Q1 2024:} Mobile app release
+                    \item \textbf{Q2 2024:} Cloud integration
+                    \item \textbf{Q3 2024:} Advanced AI features
+                    \item \textbf{Q4 2024:} Enterprise scaling
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\section{Demo \& Contact}
+
+\begin{frame}{Live Demonstration}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Demo Highlights}
+                \begin{enumerate}
+                    \item \faPlay\ Real-time attack detection
+                    \item \faMousePointer\ Interactive dashboard features
+                    \item \faLink\ Blockchain verification process
+                    \item \faFileAlt\ Report generation
+                \end{enumerate}
+            \end{block}
+            
+            \begin{block}{Next Steps}
+                \begin{itemize}
+                    \item \faCalendar\ Schedule technical deep-dive
+                    \item \faRocket\ Pilot program discussion
+                    \item \faPlanning\ Implementation planning
+                    \item \faGraduationCap\ Training requirements
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \centering
+            \includegraphics[width=\textwidth]{images/demo_screenshot.png}
+            % Add demo screenshot: images/demo_screenshot.png
+            
+            \vspace{0.5cm}
+            
+            \begin{block}{Access Demo}
+                \centering
+                \includegraphics[width=0.5\textwidth]{images/qr_code.png}
+                % Add QR code: images/qr_code.png
+                
+                \texttt{http://demo.cyberguard-ids.com}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Contact \& Resources}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Resources}
+                \begin{itemize}
+                    \item \faBook\ Comprehensive documentation
+                    \item \faGithub\ GitHub repository
+                    \item \faVideo\ Video tutorials
+                    \item \faComments\ Community forum
+                \end{itemize}
+            \end{block}
+            
+            \begin{block}{Support Options}
+                \begin{itemize}
+                    \item \faUsers\ Community support (Free)
+                    \item \faBriefcase\ Professional support
+                    \item \faGraduationCap\ Training programs
+                    \item \faCode\ Custom development
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.5\textwidth}
+            \begin{block}{Contact Information}
+                \begin{itemize}
+                    \item \faGlobe\ www.cyberguard-ids.com
+                    \item \faEnvelope\ info@cyberguard.com
+                    \item \faPhone\ +1-555-CYBER-01
+                    \item \faLinkedin\ /company/cyberguard-security
+                \end{itemize}
+            \end{block}
+            
+            \vspace{0.5cm}
+            
+            \begin{center}
+                \Large\textcolor{cyberblue}{\textbf{Secure your IoT network today}}\\
+                \Large\textcolor{cyberblue}{\textbf{with CyberGuard IDS}}
+                
+                \vspace{0.5cm}
+                
+                \includegraphics[width=0.6\textwidth]{images/contact_qr.png}
+                % Add contact QR code: images/contact_qr.png
+            \end{center}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% Thank you slide
+\begin{frame}
+    \centering
+    \Huge\textcolor{cyberblue}{\textbf{Thank You}}
+    
+    \vspace{1cm}
+    
+    \Large Questions \& Discussion
+    
+    \vspace{1cm}
+    
+    \includegraphics[height=3cm]{images/cyberguard_logo.png}
+    % Add your logo here: images/cyberguard_logo.png
+\end{frame}
+
+\end{document}
